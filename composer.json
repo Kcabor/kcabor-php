@@ -3,7 +3,12 @@
     "description": "Official PHP library for the Kcabor Developer API (deliveries, merchant, errands, rides, bills, webhooks, customer OAuth).",
     "type": "library",
     "keywords": ["kcabor", "delivery", "logistics", "nigeria", "api", "sdk", "webhooks"],
-    "homepage": "https://partners.kcabor.com/developers/docs",
+    "homepage": "https://github.com/Kcabor/kcabor-php",
+    "support": {
+        "issues": "https://github.com/Kcabor/kcabor-php/issues",
+        "source": "https://github.com/Kcabor/kcabor-php",
+        "docs": "https://partners.kcabor.com/developers/docs"
+    },
     "license": "MIT",
     "authors": [{"name": "Kcabor", "homepage": "https://kcabor.com"}],
     "require": {

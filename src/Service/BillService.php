@@ -50,6 +50,16 @@ final class BillService extends AbstractService
     }
 
     /**
+     * Ask the provider about a pending live purchase now (once per cooldown; a finished purchase is returned as it is).
+     *
+     * @param  array{idempotency_key?: string|null}  $options
+     */
+    public function requery(string $purchaseId, array $options = []): KcaborObject
+    {
+        return $this->post('bills/purchases/'.self::id($purchaseId).'/requery', [], $options);
+    }
+
+    /**
      * @param  array<string, mixed>  $params
      */
     public function purchases(array $params = []): Collection

@@ -8,7 +8,7 @@ use Kcabor\Collection;
 use Kcabor\KcaborObject;
 
 /**
- * Rides for business: quote, book, track, cancel. Scope rides:write / rides:read.
+ * Rides for business: quote, book, track, cancel, tip, rate and receipt. Scope rides:write / rides:read.
  */
 final class RideService extends AbstractService
 {
@@ -70,5 +70,35 @@ final class RideService extends AbstractService
     public function location(string $rideId): KcaborObject
     {
         return $this->get('rides/'.self::id($rideId).'/location');
+    }
+
+    /**
+     * Tip the driver of a completed ride, once.
+     *
+     * @param  array{amount: int}  $params  Tip in kobo.
+     * @param  array{idempotency_key?: string|null}  $options
+     */
+    public function tip(string $rideId, array $params, array $options = []): KcaborObject
+    {
+        return $this->post('rides/'.self::id($rideId).'/tip', $params, $options);
+    }
+
+    /**
+     * Rate the driver of a completed ride, once.
+     *
+     * @param  array{rating: int, comment?: string}  $params
+     * @param  array{idempotency_key?: string|null}  $options
+     */
+    public function rate(string $rideId, array $params, array $options = []): KcaborObject
+    {
+        return $this->post('rides/'.self::id($rideId).'/rating', $params, $options);
+    }
+
+    /**
+     * Amounts and a one-hour signed link to the PDF receipt of a completed, settled ride.
+     */
+    public function receipt(string $rideId): KcaborObject
+    {
+        return $this->get('rides/'.self::id($rideId).'/receipt');
     }
 }

@@ -1,5 +1,9 @@
 # kcabor/kcabor-php
 
+[![Packagist](https://img.shields.io/packagist/v/kcabor/kcabor-php.svg)](https://packagist.org/packages/kcabor/kcabor-php) [![CI](https://github.com/Kcabor/kcabor-php/actions/workflows/tests.yml/badge.svg)](https://github.com/Kcabor/kcabor-php/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Source and issues: https://github.com/Kcabor/kcabor-php
+
 The official PHP library for the [Kcabor Developer API](https://partners.kcabor.com/developers/docs) (`https://api.kcabor.com/v1`). It covers deliveries, the merchant API (stores, catalogue, orders), errands, rides, bills, billing, webhooks, events, the sandbox and the customer OAuth API.
 
 - PHP 8.1+ and Guzzle 7.
@@ -48,8 +52,8 @@ $kcabor->sandbox->advanceDelivery($delivery->id, ['status' => 'picked_up']);
 | `deliveryQuotes` | `create`, `retrieve` |
 | `deliveries` | `create`, `retrieve`, `all`, `cancel`, `redeliver`, `returnToSender`, `tip`, `events`, `location`, `proof` |
 | `errands` | `types`, `createQuote`, `retrieveQuote`, `create`, `retrieve`, `all`, `cancel`, `approveOverspend`, `disputeOverspend`, `events`, `location`, `receipt` |
-| `rides` | `vehicleTypes`, `createQuote`, `retrieveQuote`, `create`, `retrieve`, `all`, `cancel`, `events`, `location` |
-| `bills` | `services`, `plans`, `validateCustomer`, `purchase`, `retrievePurchase`, `purchases` |
+| `rides` | `vehicleTypes`, `createQuote`, `retrieveQuote`, `create`, `retrieve`, `all`, `cancel`, `events`, `location`, `tip`, `rate`, `receipt` |
+| `bills` | `services`, `plans`, `validateCustomer`, `purchase`, `retrievePurchase`, `purchases`, `requery` |
 | `billing` | `balance`, `transactions`, `invoices`, `invoice` |
 | `stores` | `all`, `retrieve`, `update`, `hours`, `updateHours`, `open`, `close`, `pause`, `resume`, `earnings`, `balance`, `payouts` |
 | `catalogue` | `categories`, `createCategory`, `updateCategory`, `deleteCategory`, `products`, `product`, `createProduct`, `updateProduct`, `deleteProduct`, `updateStock`, `bulkStock`, `sync`, `syncs`, `retrieveSync` |

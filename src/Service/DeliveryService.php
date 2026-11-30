@@ -23,17 +23,17 @@ final class DeliveryService extends AbstractService
         return $this->post('deliveries', $params, $options);
     }
 
-    public function retrieve(string $deliveryId): KcaborObject
+    public function retrieve(string $deliveryId, array $options = []): KcaborObject
     {
-        return $this->get('deliveries/'.self::id($deliveryId));
+        return $this->get('deliveries/'.self::id($deliveryId), [], $options);
     }
 
     /**
      * @param  array{limit?: int, starting_after?: string, status?: string, reference?: string, created_from?: string, created_to?: string}  $params
      */
-    public function all(array $params = []): Collection
+    public function all(array $params = [], array $options = []): Collection
     {
-        return $this->list('deliveries', $params);
+        return $this->list('deliveries', $params, $options);
     }
 
     /**
@@ -74,18 +74,18 @@ final class DeliveryService extends AbstractService
         return $this->post('deliveries/'.self::id($deliveryId).'/tip', $params, $options);
     }
 
-    public function events(string $deliveryId): Collection
+    public function events(string $deliveryId, array $options = []): Collection
     {
-        return $this->list('deliveries/'.self::id($deliveryId).'/events');
+        return $this->list('deliveries/'.self::id($deliveryId).'/events', [], $options);
     }
 
-    public function location(string $deliveryId): KcaborObject
+    public function location(string $deliveryId, array $options = []): KcaborObject
     {
-        return $this->get('deliveries/'.self::id($deliveryId).'/location');
+        return $this->get('deliveries/'.self::id($deliveryId).'/location', [], $options);
     }
 
-    public function proof(string $deliveryId): KcaborObject
+    public function proof(string $deliveryId, array $options = []): KcaborObject
     {
-        return $this->get('deliveries/'.self::id($deliveryId).'/proof');
+        return $this->get('deliveries/'.self::id($deliveryId).'/proof', [], $options);
     }
 }

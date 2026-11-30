@@ -60,6 +60,10 @@ class KcaborException extends RuntimeException
             },
         };
 
+        if ($class === PermissionException::class && in_array($error['code'] ?? null, ConnectAccountException::CODES, true)) {
+            $class = ConnectAccountException::class;
+        }
+
         $requestId = $error['request_id'] ?? ($headers['X-Request-Id'][0] ?? $headers['x-request-id'][0] ?? null);
 
         return new $class(

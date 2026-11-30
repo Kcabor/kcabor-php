@@ -20,8 +20,8 @@ final class DeliveryQuoteService extends AbstractService
         return $this->post('delivery-quotes', $params, $options);
     }
 
-    public function retrieve(string $quoteId): KcaborObject
+    public function retrieve(string $quoteId, array $options = []): KcaborObject
     {
-        return $this->get('delivery-quotes/'.self::id($quoteId));
+        return $this->get('delivery-quotes/'.self::id($quoteId), [], $options);
     }
 }

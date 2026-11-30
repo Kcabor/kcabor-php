@@ -15,48 +15,48 @@ final class StoreOrderService extends AbstractService
     /**
      * @param  array<string, mixed>  $params  limit, starting_after, status...
      */
-    public function all(string $storeId, array $params = []): Collection
+    public function all(string $storeId, array $params = [], array $options = []): Collection
     {
-        return $this->list('stores/'.self::id($storeId).'/orders', $params);
+        return $this->list('stores/'.self::id($storeId).'/orders', $params, $options);
     }
 
-    public function retrieve(string $storeId, string $orderId): KcaborObject
+    public function retrieve(string $storeId, string $orderId, array $options = []): KcaborObject
     {
-        return $this->get($this->path($storeId, $orderId));
+        return $this->get($this->path($storeId, $orderId), [], $options);
     }
 
-    public function adjustments(string $storeId, string $orderId): Collection
+    public function adjustments(string $storeId, string $orderId, array $options = []): Collection
     {
-        return $this->list($this->path($storeId, $orderId).'/adjustments');
+        return $this->list($this->path($storeId, $orderId).'/adjustments', [], $options);
     }
 
     /**
      * @param  array{prep_minutes?: int}  $params
      */
-    public function accept(string $storeId, string $orderId, array $params = []): KcaborObject
+    public function accept(string $storeId, string $orderId, array $params = [], array $options = []): KcaborObject
     {
-        return $this->post($this->path($storeId, $orderId).'/accept', $params);
+        return $this->post($this->path($storeId, $orderId).'/accept', $params, $options);
     }
 
     /**
      * @param  array{reason: string}  $params
      */
-    public function reject(string $storeId, string $orderId, array $params): KcaborObject
+    public function reject(string $storeId, string $orderId, array $params, array $options = []): KcaborObject
     {
-        return $this->post($this->path($storeId, $orderId).'/reject', $params);
+        return $this->post($this->path($storeId, $orderId).'/reject', $params, $options);
     }
 
-    public function ready(string $storeId, string $orderId): KcaborObject
+    public function ready(string $storeId, string $orderId, array $options = []): KcaborObject
     {
-        return $this->post($this->path($storeId, $orderId).'/ready');
+        return $this->post($this->path($storeId, $orderId).'/ready', [], $options);
     }
 
     /**
      * @param  array{reason: string}  $params
      */
-    public function cancel(string $storeId, string $orderId, array $params): KcaborObject
+    public function cancel(string $storeId, string $orderId, array $params, array $options = []): KcaborObject
     {
-        return $this->post($this->path($storeId, $orderId).'/cancel', $params);
+        return $this->post($this->path($storeId, $orderId).'/cancel', $params, $options);
     }
 
     /**

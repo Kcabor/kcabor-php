@@ -12,14 +12,14 @@ use Kcabor\KcaborObject;
 final class AccountService extends AbstractService
 {
     /** Check the key works. */
-    public function ping(): KcaborObject
+    public function ping(array $options = []): KcaborObject
     {
-        return $this->get('ping');
+        return $this->get('ping', [], $options);
     }
 
     /** The business, key, environment and scopes behind this key. */
-    public function me(): KcaborObject
+    public function me(array $options = []): KcaborObject
     {
-        return $this->get('me');
+        return $this->get('me', [], $options);
     }
 }

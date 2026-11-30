@@ -15,13 +15,13 @@ final class EventService extends AbstractService
     /**
      * @param  array{limit?: int, starting_after?: string, type?: string}  $params
      */
-    public function all(array $params = []): Collection
+    public function all(array $params = [], array $options = []): Collection
     {
-        return $this->list('events', $params);
+        return $this->list('events', $params, $options);
     }
 
-    public function retrieve(string $eventId): KcaborObject
+    public function retrieve(string $eventId, array $options = []): KcaborObject
     {
-        return $this->get('events/'.self::id($eventId));
+        return $this->get('events/'.self::id($eventId), [], $options);
     }
 }

@@ -13,78 +13,78 @@ use Kcabor\KcaborObject;
  */
 final class StoreService extends AbstractService
 {
-    public function all(): Collection
+    public function all(array $options = []): Collection
     {
-        return $this->list('stores');
+        return $this->list('stores', [], $options);
     }
 
-    public function retrieve(string $storeId): KcaborObject
+    public function retrieve(string $storeId, array $options = []): KcaborObject
     {
-        return $this->get('stores/'.self::id($storeId));
+        return $this->get('stores/'.self::id($storeId), [], $options);
     }
 
     /**
      * @param  array<string, mixed>  $params
      */
-    public function update(string $storeId, array $params): KcaborObject
+    public function update(string $storeId, array $params, array $options = []): KcaborObject
     {
-        return $this->patch('stores/'.self::id($storeId), $params);
+        return $this->patch('stores/'.self::id($storeId), $params, $options);
     }
 
-    public function hours(string $storeId): KcaborObject
+    public function hours(string $storeId, array $options = []): KcaborObject
     {
-        return $this->get('stores/'.self::id($storeId).'/hours');
+        return $this->get('stores/'.self::id($storeId).'/hours', [], $options);
     }
 
     /**
      * @param  array<string, mixed>  $params  The full weekly schedule.
      */
-    public function updateHours(string $storeId, array $params): KcaborObject
+    public function updateHours(string $storeId, array $params, array $options = []): KcaborObject
     {
-        return $this->put('stores/'.self::id($storeId).'/hours', $params);
+        return $this->put('stores/'.self::id($storeId).'/hours', $params, $options);
     }
 
-    public function open(string $storeId): KcaborObject
+    public function open(string $storeId, array $options = []): KcaborObject
     {
-        return $this->post('stores/'.self::id($storeId).'/open');
+        return $this->post('stores/'.self::id($storeId).'/open', [], $options);
     }
 
-    public function close(string $storeId): KcaborObject
+    public function close(string $storeId, array $options = []): KcaborObject
     {
-        return $this->post('stores/'.self::id($storeId).'/close');
+        return $this->post('stores/'.self::id($storeId).'/close', [], $options);
     }
 
     /**
      * @param  array{until?: string, reason?: string}  $params
      */
-    public function pause(string $storeId, array $params = []): KcaborObject
+    public function pause(string $storeId, array $params = [], array $options = []): KcaborObject
     {
-        return $this->post('stores/'.self::id($storeId).'/pause', $params);
+        return $this->post('stores/'.self::id($storeId).'/pause', $params, $options);
     }
 
-    public function resume(string $storeId): KcaborObject
+    public function resume(string $storeId, array $options = []): KcaborObject
     {
-        return $this->post('stores/'.self::id($storeId).'/resume');
+        return $this->post('stores/'.self::id($storeId).'/resume', [], $options);
     }
 
     /**
      * @param  array<string, mixed>  $params  from, to...
      */
-    public function earnings(string $storeId, array $params = []): KcaborObject
+    public function earnings(string $storeId, array $params = [], array $options = []): KcaborObject
     {
-        return $this->get('stores/'.self::id($storeId).'/earnings', $params);
+        return $this->get('stores/'.self::id($storeId).'/earnings', $params, $options);
     }
 
-    public function balance(string $storeId): KcaborObject
+    public function balance(string $storeId, array $options = []): KcaborObject
     {
-        return $this->get('stores/'.self::id($storeId).'/balance');
+        return $this->get('stores/'.self::id($storeId).'/balance', [], $options);
     }
 
     /**
      * @param  array<string, mixed>  $params
      */
-    public function payouts(string $storeId, array $params = []): Collection
+    public function payouts(string $storeId, array $params = [], array $options = []): Collection
     {
-        return $this->list('stores/'.self::id($storeId).'/payouts', $params);
+        return $this->list('stores/'.self::id($storeId).'/payouts', $params, $options);
     }
 }

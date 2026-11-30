@@ -60,7 +60,9 @@ $kcabor->sandbox->advanceDelivery($delivery->id, ['status' => 'picked_up']);
 | `storeOrders` | `all`, `retrieve`, `adjustments`, `accept`, `reject`, `ready`, `cancel`, `adjust` |
 | `webhookEndpoints` | `all`, `create`, `retrieve`, `update`, `remove`, `test`, `rollSecret` |
 | `events` | `all`, `retrieve` |
-| `sandbox` | `advanceDelivery`, `advanceErrand`, `advanceRide`, `advanceBillPurchase`, `createStoreOrder`, `advanceStoreOrder` |
+| `sandbox` | `advanceDelivery`, `advanceErrand`, `advanceRide`, `advanceBillPurchase`, `createStoreOrder`, `advanceStoreOrder`, `advanceConnectedAccount`, `deauthorizeConnectedAccountAsMerchant`, `approveConnectedAccountStore`, `suspendConnectedAccountStore` |
+| `connectedAccounts` | `all`, `create`, `retrieve`, `update`, `deauthorize`, `createOnboardingLink` (platforms) |
+| `connect` | `exchangeCode`, static `authorizeUrl` and `pkce` (platforms) |
 
 Each call returns a `Kcabor\KcaborObject`. You can read fields as properties or as array keys (`$d->status`, `$d['price']['total']`), and `->requestId()` gives the request id. If an endpoint has no method yet, `$kcabor->request('GET', 'path', $query, $body)` calls it.
 
@@ -139,6 +141,28 @@ $stores = $customer->customer->stores(['address_id' => 12]);
 $tokens = $oauth->refresh($tokens['refresh_token']);  // refresh tokens rotate, so store the new one
 ```
 
+## Platforms (Kcabor Connect)
+
+If your business is an approved Kcabor platform, you create connected accounts for your merchants and act for them with your own secret key. Nothing changes for a single business.
+
+```php
+$kcabor = new Kcabor\KcaborClient('kc_test_sk_...');
+
+$account = $kcabor->connectedAccounts->create(['requested_scopes' => ['stores:read', 'orders:read', 'orders:write'], 'platform_reference' => 'shop-42']);
+$link = $kcabor->connectedAccounts->createOnboardingLink($account->id, ['return_url' => 'https://app.example.com/connected', 'refresh_url' => 'https://app.example.com/reconnect']);
+// Send the merchant to $link->url. When they return, retrieve the account: a redirect is not proof.
+
+$merchant = $kcabor->forAccount($account->id);          // every call carries Kcabor-Account: acct_...
+$merchant->stores->all();
+$kcabor->storeOrders->all('12', [], ['kcabor_account' => $account->id]);   // or for one request only
+```
+
+- `forAccount()` returns a new client; the original is unchanged. `forAccount(null)` goes back to the platform.
+- A `kcabor_account` option (client option or per-request option) does the same. The `connectedAccounts`, `connect` and webhook-endpoint calls never send the header.
+- "Connect with Kcabor": `ConnectService::authorizeUrl([...])`, `ConnectService::pkce()`, then `$kcabor->connect->exchangeCode(['code' => ..., 'code_verifier' => ..., 'redirect_uri' => ...])`.
+- New error codes: `account_not_active`, `account_restricted`, `scope_not_granted`, `platform_not_approved` and `connect_not_enabled` throw `Kcabor\Exception\ConnectAccountException` (a `PermissionException`). `account_not_found` and `account_header_not_allowed` are `InvalidRequestException`. Read `$e->errorCode` for the rest (`delivery_managed_by_platform`, `application_fee_not_allowed`, ...).
+- New fields read like any other: `$account->status`, `$account->requirements['currently_due']`, `$delivery->paid_by`, `$delivery->application_fee['status']`, `$webhookEvent->account`.
+
 ## Options
 
 ```php
@@ -149,6 +173,7 @@ new Kcabor\KcaborClient($key, [
     'max_retry_delay' => 30,  // also caps Retry-After
     'base_url' => 'https://api.kcabor.com/v1',
     'http_client' => $guzzle, // your own GuzzleHttp\ClientInterface
+    'kcabor_account' => 'acct_...', // platforms: act for one connected account on every request
 ]);
 ```
 

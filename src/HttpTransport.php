@@ -22,7 +22,7 @@ use Psr\Http\Message\ResponseInterface;
  */
 final class HttpTransport
 {
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.1.0';
 
     public const DEFAULT_BASE_URL = 'https://api.kcabor.com/v1';
 
@@ -39,12 +39,16 @@ final class HttpTransport
     /** @var callable(float): void */
     private $sleep;
 
+    /** The connected account (acct_...) every request acts for, or null (Kcabor Connect platforms). */
+    private ?string $account = null;
+
     /**
-     * @param  array{base_url?: string, timeout?: float, connect_timeout?: float, max_retries?: int, max_retry_delay?: float, http_client?: ClientInterface, handler?: callable|HandlerStack, sleep?: callable(float): void, user_agent?: string, headers?: array<string, string>}  $options
+     * @param  array{base_url?: string, timeout?: float, connect_timeout?: float, max_retries?: int, max_retry_delay?: float, http_client?: ClientInterface, handler?: callable|HandlerStack, sleep?: callable(float): void, user_agent?: string, headers?: array<string, string>, kcabor_account?: string|null}  $options
      */
     public function __construct(private readonly string $token, private readonly array $options = [])
     {
         $this->baseUrl = rtrim($options['base_url'] ?? self::DEFAULT_BASE_URL, '/');
+        $this->account = self::assertAccount($options['kcabor_account'] ?? null);
         $this->maxRetries = max(0, (int) ($options['max_retries'] ?? 2));
         $this->maxRetryDelay = (float) ($options['max_retry_delay'] ?? 30.0);
         $this->sleep = $options['sleep'] ?? static function (float $seconds): void {
@@ -59,6 +63,22 @@ final class HttpTransport
         ], static fn ($value) => $value !== null));
     }
 
+    /**
+     * A copy of this transport that acts for a connected account (null: for the platform itself).
+     */
+    public function forAccount(?string $account): self
+    {
+        $copy = clone $this;
+        $copy->account = self::assertAccount($account);
+
+        return $copy;
+    }
+
+    public function account(): ?string
+    {
+        return $this->account;
+    }
+
     public function baseUrl(): string
     {
         return $this->baseUrl;
@@ -67,7 +87,7 @@ final class HttpTransport
     /**
      * @param  array<string, mixed>|null  $query
      * @param  array<string, mixed>|null  $body
-     * @param  array{idempotency_key?: string|null, headers?: array<string, string>}  $requestOptions
+     * @param  array{idempotency_key?: string|null, headers?: array<string, string>, kcabor_account?: string|null}  $requestOptions
      * @return array{status: int, body: array<string, mixed>, headers: array<string, list<string>>}
      */
     public function request(string $method, string $path, ?array $query = null, ?array $body = null, array $requestOptions = []): array
@@ -87,6 +107,11 @@ final class HttpTransport
             'Accept' => 'application/json',
             'User-Agent' => trim('kcabor-php/'.self::VERSION.' PHP/'.PHP_VERSION.' '.($this->options['user_agent'] ?? '')),
         ] + ($this->options['headers'] ?? []);
+
+        $account = array_key_exists('kcabor_account', $requestOptions) ? self::assertAccount($requestOptions['kcabor_account']) : $this->account;
+        if ($account !== null) {
+            $headers['Kcabor-Account'] = $account;
+        }
 
         if ($method === 'POST') {
             $key = array_key_exists('idempotency_key', $requestOptions) ? $requestOptions['idempotency_key'] : self::uuid();
@@ -176,6 +201,22 @@ final class HttpTransport
     private static function normaliseQuery(array $query): array
     {
         return array_map(static fn ($value) => is_bool($value) ? ($value ? '1' : '0') : $value, $query);
+    }
+
+    /**
+     * @throws \InvalidArgumentException when it is not a connected account id.
+     */
+    private static function assertAccount(?string $account): ?string
+    {
+        if ($account === null || $account === '') {
+            return null;
+        }
+
+        if (! preg_match('/^acct_[A-Za-z0-9]+$/', $account)) {
+            throw new \InvalidArgumentException('A connected account id looks like acct_... (got "'.$account.'").');
+        }
+
+        return $account;
     }
 
     public static function uuid(): string
